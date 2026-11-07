@@ -86,9 +86,9 @@ function ShellContent({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-black text-white">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-white/10 bg-zinc-950/80 backdrop-blur-xl md:flex">
-        <div className="border-b border-white/10 px-6 py-6 flex items-center">
+        <div className="border-b border-white/10 px-3 py-6 flex items-center">
           <img src="/logoC.png" alt="Cobrofy" className="h-14 w-14" />
-          <p className="mt-2 text-3xl font-medium uppercase tracking-[0.25em] text-emerald-400">obrofy</p>
+          <p className="mt-2 text-3xl font-medium uppercase tracking-[0.25em] text-emerald-400">obrafy</p>
         </div>
         <nav className="flex-1 space-y-2 p-4">
           {navItems.map((item) => {
@@ -127,12 +127,12 @@ function ShellContent({ children }: { children: ReactNode }) {
       <div className="md:pl-72">
         <header className="sticky top-0 z-20 border-b border-white/10 bg-black/80 backdrop-blur-xl">
           <div className="flex h-20 items-center justify-between gap-4 px-4 md:h-24 md:px-8">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1">
               <div className="md:hidden">
                 <img src="/logoC.png" alt="Cobrofy" className="h-10 w-10" />
               </div>
               <div>
-                <p className="text-xl font-medium uppercase text-emerald-400">obrofy</p>
+                <p className="text-xl font-medium uppercase text-emerald-400">obrafy</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
