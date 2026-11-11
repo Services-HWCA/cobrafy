@@ -98,7 +98,6 @@ export async function ensureUserProfile(user: User, fallbackName?: string): Prom
   const profile: Omit<UserProfile, "uid"> = {
     name: fallbackName || user.displayName || user.email?.split("@")[0] || "Cobrador",
     email: user.email || "",
-    currency: "MXN",
     dateFormat: "dd/MM/yyyy",
     createdAt: null,
     updatedAt: null,
@@ -121,11 +120,10 @@ export async function getUserProfile(uid: string): Promise<UserProfile | null> {
 
 export async function updateUserProfile(
   uid: string,
-  updates: { name?: string; currency?: string; dateFormat?: string },
+  updates: { name?: string; dateFormat?: string },
 ): Promise<void> {
   const cleanUpdates: Record<string, unknown> = { updatedAt: serverTimestamp() };
   if (updates.name !== undefined) cleanUpdates.name = updates.name.trim();
-  if (updates.currency !== undefined) cleanUpdates.currency = updates.currency;
   if (updates.dateFormat !== undefined) cleanUpdates.dateFormat = updates.dateFormat;
 
   await updateDoc(doc(getFirebaseDb(), "users", uid, "profile", "general"), cleanUpdates);

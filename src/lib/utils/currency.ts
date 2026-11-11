@@ -3,11 +3,8 @@ const currencyFormatter = new Intl.NumberFormat("es-MX", {
   currency: "MXN",
 });
 
-export function formatCurrency(cents: number, currency = "MXN"): string {
-  return new Intl.NumberFormat("es-MX", {
-    style: "currency",
-    currency,
-  }).format(cents / 100);
+export function formatCurrency(cents: number): string {
+  return currencyFormatter.format(cents / 100);
 }
 
 export function formatCurrencyDefault(cents: number): string {

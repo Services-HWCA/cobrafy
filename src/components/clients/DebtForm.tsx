@@ -7,6 +7,7 @@ import type { InterestFrequency, InterestCalculation } from "@/types";
 export interface DebtFormValues {
   label: string;
   amount: number;
+  startDate: string;
   dueDate: string;
   interestEnabled: boolean;
   interestRate: number;
@@ -31,6 +32,7 @@ function todayInputValue() {
 export function DebtForm({ loading = false, error = "", onSubmit, onCancel }: DebtFormProps) {
   const [label, setLabel] = useState("");
   const [amount, setAmount] = useState("");
+  const [startDate, setStartDate] = useState(todayInputValue());
   const [dueDate, setDueDate] = useState("");
   const [interestEnabled, setInterestEnabled] = useState(false);
   const [interestRate, setInterestRate] = useState("");
@@ -56,6 +58,7 @@ export function DebtForm({ loading = false, error = "", onSubmit, onCancel }: De
     onSubmit({
       label: label.trim(),
       amount: amountCents,
+      startDate,
       dueDate,
       interestEnabled,
       interestRate: interestEnabled ? Number(interestRate) : 0,
@@ -90,6 +93,17 @@ export function DebtForm({ loading = false, error = "", onSubmit, onCancel }: De
           placeholder="500.00"
           required
         />
+      </div>
+      <div>
+        <label htmlFor="debt-start-date" className="mb-1 block text-sm font-medium">Fecha de inicio de la deuda</label>
+        <input
+          id="debt-start-date"
+          type="date"
+          value={startDate}
+          onChange={(event) => setStartDate(event.target.value)}
+          className="w-full rounded-2xl border border-white/10 bg-black/60 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/70 focus:ring-4 focus:ring-emerald-400/10"
+        />
+        <p className="mt-1 text-xs text-zinc-500">La fecha desde cuando la deuda comenzó.</p>
       </div>
       <div>
         <label htmlFor="debt-due-date" className="mb-1 block text-sm font-medium">Día esperado de pago</label>

@@ -246,14 +246,16 @@ export function ClientDetails({ clientId }: { clientId: string }) {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{debt.label}</p>
-                      <p className="mt-1 text-xs text-zinc-500">{formatDate(debt.createdAt)}</p>
-                      {debt.dueDate && (
-                        <p className="mt-1 text-xs text-zinc-500">
-                          Vence: {debt.dueDate}
-                          {debt.interest.enabled && debt.interest.rate > 0 && (
-                            <span className="ml-1 text-amber-400">· {debt.interest.rate}% interés</span>
-                          )}
-                        </p>
+                      <div className="mt-1 flex gap-3 text-xs text-zinc-500">
+                        {debt.startDate && (
+                          <span>Inicio: {debt.startDate}</span>
+                        )}
+                        {debt.dueDate && (
+                          <span>Vence: {debt.dueDate}</span>
+                        )}
+                      </div>
+                      {debt.interest.enabled && debt.interest.rate > 0 && (
+                        <p className="mt-1 text-xs text-amber-400">{debt.interest.rate}% interés</p>
                       )}
                     </div>
                     <span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${statusColor}`}>

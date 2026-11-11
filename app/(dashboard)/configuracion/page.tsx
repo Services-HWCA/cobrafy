@@ -27,7 +27,6 @@ export default function ConfiguracionPage() {
     try {
       await updateUserProfile(user.uid, {
         name: String(formData.get("name") || ""),
-        currency: String(formData.get("currency") || "MXN"),
         dateFormat: String(formData.get("dateFormat") || "dd/MM/yyyy"),
       });
       setMessage("Preferencias guardadas.");
@@ -98,15 +97,6 @@ export default function ConfiguracionPage() {
           <div>
             <label className="mb-1 block text-sm font-medium">Correo</label>
             <input value={user?.email || ""} disabled className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900" />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium">Moneda</label>
-            <select name="currency" defaultValue={profile?.currency || "MXN"} className="w-full rounded-2xl border border-white/10 bg-black/60 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/70 focus:ring-4 focus:ring-emerald-400/10">
-              <option value="MXN">MXN - Peso mexicano</option>
-              <option value="USD">USD - Dólar</option>
-              <option value="EUR">EUR - Euro</option>
-              <option value="COP">COP - Peso colombiano</option>
-            </select>
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium">Formato de fecha</label>

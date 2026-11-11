@@ -83,8 +83,9 @@ export default function ClientesPage() {
         const clientId = await createClient(user.uid, values);
         if (values.initialDebt > 0) {
           await createDebt(user.uid, clientId, {
-            label: "Deuda inicial",
+            label: values.description.trim() || "Deuda inicial",
             amount: values.initialDebt,
+            startDate: values.startDate,
             dueDate: values.dueDate,
             interestEnabled: values.interestEnabled,
             interestRate: values.interestRate,

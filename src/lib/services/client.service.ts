@@ -57,6 +57,13 @@ export interface ClientInput {
   phone: string;
   description: string;
   initialDebt: number;
+  startDate?: string;
+  dueDate?: string;
+  interestEnabled?: boolean;
+  interestRate?: number;
+  interestFrequency?: "monthly" | "weekly" | "daily";
+  interestCalculation?: "simple" | "compound";
+  graceDays?: number;
 }
 
 export async function createClient(uid: string, input: ClientInput): Promise<string> {

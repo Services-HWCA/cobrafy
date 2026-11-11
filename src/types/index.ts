@@ -8,7 +8,6 @@ export interface UserProfile {
   uid: string;
   name: string;
   email: string;
-  currency: string;
   dateFormat: string;
   createdAt: Timestamp | null;
   updatedAt: Timestamp | null;
@@ -47,6 +46,7 @@ export interface Debt {
   initialAmount: number;
   principalPaid: number;
   dueDate: string | null;
+  startDate: string | null;
   interest: InterestConfig;
   accruedInterest: number;
   outstandingBalance: number;

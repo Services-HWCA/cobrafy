@@ -9,6 +9,7 @@ export interface ClientFormValues {
   phone: string;
   description: string;
   initialDebt: number;
+  startDate: string;
   dueDate: string;
   interestEnabled: boolean;
   interestRate: number;
@@ -36,6 +37,7 @@ export function ClientForm({ client, loading = false, error = "", onSubmit, onCa
   const [phone, setPhone] = useState(client?.phone || "");
   const [description, setDescription] = useState(client?.description || "");
   const [debt, setDebt] = useState(client ? (client.initialDebt / 100).toFixed(2) : "");
+  const [startDate, setStartDate] = useState(todayInputValue());
   const [dueDate, setDueDate] = useState("");
   const [interestEnabled, setInterestEnabled] = useState(false);
   const [interestRate, setInterestRate] = useState("");
@@ -67,6 +69,7 @@ export function ClientForm({ client, loading = false, error = "", onSubmit, onCa
       phone,
       description,
       initialDebt: initialDebt || 0,
+      startDate,
       dueDate,
       interestEnabled,
       interestRate: interestEnabled ? Number(interestRate) : 0,
@@ -123,6 +126,17 @@ export function ClientForm({ client, loading = false, error = "", onSubmit, onCa
               placeholder="500.00"
               required
             />
+          </div>
+          <div>
+            <label htmlFor="client-start-date" className="mb-1 block text-sm font-medium">Fecha de inicio de la deuda</label>
+            <input
+              id="client-start-date"
+              type="date"
+              value={startDate}
+              onChange={(event) => setStartDate(event.target.value)}
+              className="w-full rounded-2xl border border-white/10 bg-black/60 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/70 focus:ring-4 focus:ring-emerald-400/10"
+            />
+            <p className="mt-1 text-xs text-zinc-500">La fecha desde cuando la deuda comenzó.</p>
           </div>
           <div>
             <label htmlFor="client-due-date" className="mb-1 block text-sm font-medium">Día esperado de pago</label>

@@ -38,6 +38,7 @@ function debtFromSnapshot(id: string, clientId: string, data: DocumentData): Deb
     initialAmount: Number(data.initialAmount || 0),
     principalPaid: Number(data.principalPaid || 0),
     dueDate: typeof data.dueDate === "string" && data.dueDate ? data.dueDate : null,
+    startDate: typeof data.startDate === "string" && data.startDate ? data.startDate : null,
     interest: {
       enabled: Boolean(interest.enabled),
       rate: Number(interest.rate || 0),
@@ -107,10 +108,11 @@ async function migrateLegacyDebt(uid: string, client: Client): Promise<void> {
 
     transaction.set(ref, {
       clientId: client.id,
-      label: "Deuda original",
+      label: client.description.trim() || "Deuda inicial",
       initialAmount: client.initialDebt,
       principalPaid: client.totalPaid,
       dueDate: null,
+      startDate: null,
       interest: {
         enabled: false,
         rate: 0,
@@ -222,6 +224,7 @@ export async function getClientDebt(
 export interface DebtInput {
   label: string;
   amount: number;
+  startDate?: string;
   dueDate?: string;
   interestEnabled?: boolean;
   interestRate?: number;
@@ -255,6 +258,7 @@ export async function createDebt(
       initialAmount: input.amount,
       principalPaid: 0,
       dueDate: input.dueDate || null,
+      startDate: input.startDate || today,
       interest: {
         enabled: Boolean(input.interestEnabled),
         rate: Math.max(0, Number(input.interestRate) || 0),
@@ -271,6 +275,7 @@ export async function createDebt(
         initialAmount: input.amount,
         principalPaid: 0,
         dueDate: input.dueDate,
+        startDate: input.startDate || today,
         interest: {
           enabled: Boolean(input.interestEnabled),
           rate: Number(input.interestRate) || 0,
