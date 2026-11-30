@@ -7,15 +7,15 @@ import { ClientForm, type ClientFormValues } from "@/components/clients/ClientFo
 import { Modal } from "@/components/ui/Modal";
 import {
   createClient,
+  deleteClient,
   listClients,
-  setClientArchived,
   updateClient,
 } from "@/lib/services/client.service";
 import { createDebt } from "@/lib/services/debt.service";
 import { formatCurrencyDefault } from "@/lib/utils/currency";
 import type { Client } from "@/types";
 
-type Filter = "all" | "pending" | "settled" | "archived";
+type Filter = "all" | "pending" | "settled";
 
 export default function ClientesPage() {
   const { user } = useAuth();
@@ -51,9 +51,8 @@ export default function ClientesPage() {
     const term = search.trim().toLowerCase();
     return clients
       .filter((client) => {
-        if (filter === "pending" && (client.balance === 0 || client.status === "archived")) return false;
+        if (filter === "pending" && client.balance === 0) return false;
         if (filter === "settled" && client.status !== "settled") return false;
-        if (filter === "archived" && client.status !== "archived") return false;
         if (!term) return true;
         return client.name.toLowerCase().includes(term) || client.phone.toLowerCase().includes(term);
       })
@@ -104,15 +103,14 @@ export default function ClientesPage() {
     }
   }
 
-  async function handleArchive(client: Client) {
+  async function handleDelete(client: Client) {
     if (!user) return;
-    const archived = client.status !== "archived";
-    if (archived && !window.confirm(`¿Archivar a ${client.name}?`)) return;
+    if (!window.confirm(`¿Eliminar a ${client.name}? Esta acción no se puede deshacer.`)) return;
     try {
-      await setClientArchived(user.uid, client.id, archived);
+      await deleteClient(user.uid, client.id);
       await loadClients();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo actualizar el cliente.");
+      setError(err instanceof Error ? err.message : "No se pudo eliminar el cliente.");
     }
   }
 
@@ -120,7 +118,6 @@ export default function ClientesPage() {
     { value: "all", label: "Todos" },
     { value: "pending", label: "Pendientes" },
     { value: "settled", label: "Saldados" },
-    { value: "archived", label: "Archivados" },
   ];
 
   return (
@@ -185,13 +182,11 @@ export default function ClientesPage() {
                   <p className="mt-1 text-sm text-zinc-500">{client.phone || "Sin teléfono"}</p>
                 </div>
                 <span className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${
-                  client.status === "archived"
-                    ? "bg-zinc-800 text-zinc-300"
-                    : client.balance === 0
-                      ? "bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/30"
-                      : "bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/30"
+                  client.balance === 0
+                    ? "bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/30"
+                    : "bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/30"
                 }`}>
-                  {client.status === "archived" ? "Archivado" : client.balance === 0 ? "Saldado" : "Pendiente"}
+                  {client.balance === 0 ? "Saldado" : "Pendiente"}
                 </span>
               </div>
               <div className="mt-4 grid grid-cols-3 gap-2 text-sm">
@@ -224,10 +219,10 @@ export default function ClientesPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleArchive(client)}
+                  onClick={() => handleDelete(client)}
                   className="rounded-xl border border-white/10 px-3 py-2.5 text-sm font-semibold text-zinc-400 transition hover:border-red-400/40 hover:text-red-300"
                 >
-                  {client.status === "archived" ? "Restaurar" : "Archivar"}
+                  Eliminar
                 </button>
               </div>
             </div>

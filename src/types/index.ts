@@ -1,6 +1,6 @@
 import type { Timestamp } from "firebase/firestore";
 
-export type ClientStatus = "active" | "settled" | "archived";
+export type ClientStatus = "active" | "settled";
 
 export type PaymentStatus = "active" | "voided";
 

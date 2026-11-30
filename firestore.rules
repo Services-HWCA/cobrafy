@@ -15,7 +15,7 @@ service cloud.firestore {
         && data.description is string && data.description.size() <= 500
         && isMoney(data.initialDebt) && isMoney(data.totalPaid) && isMoney(data.balance)
         && data.balance == data.initialDebt - data.totalPaid
-        && data.status in ['active', 'settled', 'archived'];
+        && data.status in ['active', 'settled'];
     }
 
     function validDebtData(data) {
@@ -56,8 +56,9 @@ service cloud.firestore {
           && validClientData(request.resource.data)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'name', 'phone', 'description', 'initialDebt', 'totalPaid', 'balance', 'status', 'updatedAt'
-          ]);
-        allow delete: if false;
+          ])
+          && request.resource.data.status in ['active', 'settled'];
+        allow delete: if isOwner(uid);
 
         match /debts/{debtId} {
           allow read: if isOwner(uid);
@@ -69,7 +70,7 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
               'principalPaid', 'accruedInterest', 'outstandingBalance', 'status', 'updatedAt'
             ]);
-          allow delete: if false;
+          allow delete: if isOwner(uid);
 
           match /interestEntries/{entryId} {
             allow read: if isOwner(uid);
@@ -109,18 +110,26 @@ service cloud.firestore {
             && request.resource.data.voidedAt == null
             && request.resource.data.voidReason == ''
             && request.resource.data.amount <= get(/databases/$(database)/documents/users/$(uid)/clients/$(clientId)).data.balance
-            && get(/databases/$(database)/documents/users/$(uid)/clients/$(clientId)).data.status in ['active'];
-          allow update: if isOwner(uid)
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-              'status', 'voidedAt', 'voidReason'
-            ])
-            && resource.data.status == 'active'
-            && request.resource.data.status == 'voided'
-            && request.resource.data.voidedAt is timestamp
-            && request.resource.data.voidReason is string
-            && request.resource.data.voidReason.size() > 0
-            && request.resource.data.voidReason.size() <= 300;
-          allow delete: if false;
+            && get(/databases/$(database)/documents/users/$(uid)/clients/$(clientId)).data.status in ['active', 'settled'];
+          allow update: if isOwner(uid) && (
+            // Anular pago
+            (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'voidedAt', 'voidReason'])
+              && resource.data.status == 'active'
+              && request.resource.data.status == 'voided'
+              && request.resource.data.voidedAt is timestamp
+              && request.resource.data.voidReason is string
+              && request.resource.data.voidReason.size() > 0
+              && request.resource.data.voidReason.size() <= 300)
+            ||
+            // Editar pago (monto, fecha, nota)
+            (resource.data.status == 'active'
+              && request.resource.data.status == 'active'
+              && request.resource.data.amount is int && request.resource.data.amount > 0
+              && request.resource.data.date is timestamp
+              && request.resource.data.note is string && request.resource.data.note.size() <= 500
+              && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'voidedAt', 'voidReason', 'clientId', 'clientName', 'debtId', 'debtLabel', 'createdAt']))
+          );
+          allow delete: if isOwner(uid);
         }
       }
     }

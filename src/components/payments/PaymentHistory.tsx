@@ -7,9 +7,10 @@ import type { Payment } from "@/types";
 interface PaymentHistoryProps {
   payments: Payment[];
   onVoid?: (payment: Payment) => void;
+  onEdit?: (payment: Payment) => void;
 }
 
-export function PaymentHistory({ payments, onVoid }: PaymentHistoryProps) {
+export function PaymentHistory({ payments, onVoid, onEdit }: PaymentHistoryProps) {
   if (payments.length === 0) {
     return (
       <div className="rounded-3xl border border-dashed border-white/10 p-8 text-center text-sm text-zinc-500">
@@ -49,15 +50,28 @@ export function PaymentHistory({ payments, onVoid }: PaymentHistoryProps) {
                 </p>
                 {voided ? (
                   <p className="text-[11px] font-bold uppercase tracking-wide text-red-400">Anulado</p>
-                ) : onVoid ? (
-                  <button
-                    type="button"
-                    onClick={() => onVoid(payment)}
-                    className="mt-1 text-xs font-semibold text-red-300 underline-offset-4 hover:underline"
-                  >
-                    Anular
-                  </button>
-                ) : null}
+                ) : (
+                  <div className="mt-1 flex gap-2 justify-end">
+                    {onEdit && (
+                      <button
+                        type="button"
+                        onClick={() => onEdit(payment)}
+                        className="text-xs font-semibold text-emerald-300 underline-offset-4 hover:underline"
+                      >
+                        Editar
+                      </button>
+                    )}
+                    {onVoid && (
+                      <button
+                        type="button"
+                        onClick={() => onVoid(payment)}
+                        className="text-xs font-semibold text-red-300 underline-offset-4 hover:underline"
+                      >
+                        Anular
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>

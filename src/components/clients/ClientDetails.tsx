@@ -9,10 +9,11 @@ import { DebtForm, type DebtFormValues } from "@/components/clients/DebtForm";
 import { PaymentForm, type PaymentFormValues } from "@/components/payments/PaymentForm";
 import { PaymentHistory } from "@/components/payments/PaymentHistory";
 import { VoidPaymentForm } from "@/components/payments/VoidPaymentForm";
+import { EditPaymentForm, type EditPaymentFormValues } from "@/components/payments/EditPaymentForm";
 import { Modal } from "@/components/ui/Modal";
 import { getClient } from "@/lib/services/client.service";
 import { createDebt, listClientDebts } from "@/lib/services/debt.service";
-import { listClientPayments, registerPayment, voidPayment } from "@/lib/services/payment.service";
+import { listClientPayments, registerPayment, updatePayment, voidPayment } from "@/lib/services/payment.service";
 import { formatCurrencyDefault } from "@/lib/utils/currency";
 import { formatDate } from "@/lib/utils/date";
 import type { Client, Debt, Payment } from "@/types";
@@ -33,6 +34,7 @@ export function ClientDetails({ clientId }: { clientId: string }) {
   const [debtModalOpen, setDebtModalOpen] = useState(false);
   const [debtFilter, setDebtFilter] = useState("all");
   const [voidTarget, setVoidTarget] = useState<Payment | null>(null);
+  const [editTarget, setEditTarget] = useState<Payment | null>(null);
   const [formLoading, setFormLoading] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -137,6 +139,21 @@ export function ClientDetails({ clientId }: { clientId: string }) {
     }
   }
 
+  async function handleEdit(values: EditPaymentFormValues) {
+    if (!user || !client || !editTarget) return;
+    setFormLoading(true);
+    setFormError("");
+    try {
+      await updatePayment(user.uid, client.id, editTarget.id, values);
+      setEditTarget(null);
+      await loadData();
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "No se pudo editar el pago.");
+    } finally {
+      setFormLoading(false);
+    }
+  }
+
   if (loading) {
     return <p className="text-sm text-zinc-500">Cargando cliente...</p>;
   }
@@ -151,7 +168,7 @@ export function ClientDetails({ clientId }: { clientId: string }) {
   }
 
   const progress = client.initialDebt > 0 ? Math.min(100, Math.round((client.totalPaid / client.initialDebt) * 100)) : 0;
-  const canRegisterPayment = debts.some((debt) => debt.status !== "settled" && debt.outstandingBalance > 0) && client.status !== "archived";
+  const canRegisterPayment = debts.some((debt) => debt.status !== "settled" && debt.outstandingBalance > 0);
 
   return (
     <div className="space-y-6">
@@ -206,11 +223,9 @@ export function ClientDetails({ clientId }: { clientId: string }) {
           <span className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${
             client.balance === 0
               ? "bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/30"
-              : client.status === "archived"
-                ? "bg-zinc-800 text-zinc-300"
-                : "bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/30"
+              : "bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/30"
           }`}>
-            {client.balance === 0 ? "Saldado" : client.status === "archived" ? "Archivado" : "Pendiente"}
+            {client.balance === 0 ? "Saldado" : "Pendiente"}
           </span>
         </div>
         <PaymentProgress totalPaid={client.totalPaid} initialDebt={client.initialDebt} />
@@ -328,7 +343,7 @@ export function ClientDetails({ clientId }: { clientId: string }) {
             </div>
           )}
         </div>
-        <PaymentHistory payments={filteredPayments} onVoid={setVoidTarget} />
+        <PaymentHistory payments={filteredPayments} onVoid={setVoidTarget} onEdit={setEditTarget} />
       </section>
 
       <Modal open={paymentModalOpen} title="Registrar abono" onClose={() => setPaymentModalOpen(false)}>
@@ -359,6 +374,18 @@ export function ClientDetails({ clientId }: { clientId: string }) {
             error={formError}
             onCancel={() => setVoidTarget(null)}
             onSubmit={handleVoid}
+          />
+        )}
+      </Modal>
+
+      <Modal open={Boolean(editTarget)} title="Editar pago" onClose={() => setEditTarget(null)}>
+        {editTarget && (
+          <EditPaymentForm
+            payment={editTarget}
+            loading={formLoading}
+            error={formError}
+            onCancel={() => setEditTarget(null)}
+            onSubmit={handleEdit}
           />
         )}
       </Modal>

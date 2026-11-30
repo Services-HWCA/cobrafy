@@ -1,6 +1,7 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -98,13 +99,35 @@ export async function setClientArchived(uid: string, clientId: string, archived:
   if (!client) throw new Error("Cliente no encontrado");
 
   let status: ClientStatus = client.status;
-  if (archived) {
-    status = "archived";
-  } else if (client.balance === 0) {
+  if (client.balance === 0) {
     status = "settled";
   } else {
     status = "active";
   }
 
   await updateDoc(clientDoc(uid, clientId), { status, updatedAt: serverTimestamp() });
+}
+
+export async function deleteClient(uid: string, clientId: string): Promise<void> {
+  const db = getFirebaseDb();
+  const clientRef = clientDoc(uid, clientId);
+  const debtsCollection = collection(db, "users", uid, "clients", clientId, "debts");
+  const paymentsCollection = collection(db, "users", uid, "clients", clientId, "payments");
+
+  const debtsSnapshot = await getDocs(debtsCollection);
+  const paymentsSnapshot = await getDocs(paymentsCollection);
+
+  const batch = writeBatch(db);
+
+  debtsSnapshot.docs.forEach((doc) => {
+    batch.delete(doc.ref);
+  });
+
+  paymentsSnapshot.docs.forEach((doc) => {
+    batch.delete(doc.ref);
+  });
+
+  batch.delete(clientRef);
+
+  await batch.commit();
 }

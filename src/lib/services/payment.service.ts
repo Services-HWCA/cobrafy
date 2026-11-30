@@ -8,6 +8,7 @@ import {
   runTransaction,
   serverTimestamp,
   Timestamp,
+  updateDoc,
   type DocumentData,
 } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase/client";
@@ -102,8 +103,8 @@ export async function registerPayment(
     const debtStatus = currentDebt.status as Debt["status"];
     const debtBalance = Number(currentDebt.outstandingBalance || 0);
 
-    if (clientStatus === "settled" || clientStatus === "archived") {
-      throw new Error("No se pueden registrar abonos en una cuenta saldada o archivada");
+    if (clientStatus === "settled") {
+      throw new Error("No se pueden registrar abonos en una cuenta saldada");
     }
     if (debtStatus === "settled") {
       throw new Error("Esta deuda ya está saldada");
@@ -186,12 +187,7 @@ export async function voidPayment(
     const amount = Number(paymentData.amount || 0);
     const nextTotalPaid = Math.max(0, Number(clientData.totalPaid || 0) - amount);
     const nextBalance = Number(clientData.balance || 0) + amount;
-    const nextStatus =
-      clientData.status === "archived"
-        ? "archived"
-        : nextBalance === 0
-          ? "settled"
-          : "active";
+    const nextStatus = nextBalance === 0 ? "settled" : "active";
 
     transaction.update(paymentRef, {
       status: "voided",
@@ -218,4 +214,75 @@ export async function voidPayment(
       updatedAt: serverTimestamp(),
     });
   });
+}
+
+export async function updatePayment(
+  uid: string,
+  clientId: string,
+  paymentId: string,
+  input: PaymentInput,
+): Promise<void> {
+  const paymentRef = paymentDoc(uid, clientId, paymentId);
+  const clientRef = clientDoc(uid, clientId);
+
+  const client = await getClient(uid, clientId);
+  if (!client) throw new Error("Cliente no encontrado");
+
+  const debts = await listClientDebts(uid, client);
+  const allPayments = await listClientPayments(uid, clientId);
+  const payment = allPayments.find((p) => p.id === paymentId);
+  if (!payment) throw new Error("Pago no encontrado");
+
+  if (payment.status === "voided") throw new Error("No se puede editar un pago anulado");
+
+  const newAmount = input.amount;
+
+  if (newAmount <= 0) throw new Error("El monto debe ser mayor a cero");
+
+  const debtId = payment.debtId || debts[0]?.id;
+  const debt = debtId ? debts.find((d) => d.id === debtId) : null;
+
+  const paymentDate = input.date
+    ? Timestamp.fromDate(new Date(`${input.date}T12:00:00`))
+    : payment.date;
+
+  await updateDoc(paymentRef, {
+    amount: newAmount,
+    date: paymentDate,
+    note: input.note.trim(),
+  });
+
+  const updatedPayments = await listClientPayments(uid, clientId);
+  const activePayments = updatedPayments.filter((p) => p.status === "active");
+  const newTotalPaid = activePayments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const newBalance = Number(client.initialDebt || 0) - newTotalPaid;
+  const newStatus = newBalance === 0 ? "settled" : "active";
+
+  if (debt) {
+    const debtPayments = activePayments.filter((p) => p.debtId === debt.id || (!p.debtId && debtId === debts[0]?.id));
+    const newDebtPrincipalPaid = debtPayments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+    const newDebtBalance = Number(debt.initialAmount || 0) - newDebtPrincipalPaid;
+
+    try {
+      await updateDoc(debtDoc(uid, clientId, debt.id), {
+        principalPaid: newDebtPrincipalPaid,
+        outstandingBalance: newDebtBalance,
+        status: newDebtBalance === 0 ? "settled" : debt.status,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (e) {
+      console.error("Error actualizando deuda:", e);
+    }
+  }
+
+  try {
+    await updateDoc(clientRef, {
+      totalPaid: newTotalPaid,
+      balance: newBalance,
+      status: newStatus,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (e) {
+    console.error("Error actualizando cliente:", e);
+  }
 }
