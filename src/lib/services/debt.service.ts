@@ -296,7 +296,7 @@ export async function createDebt(
     transaction.update(ref, {
       initialDebt: Number(current.initialDebt || 0) + input.amount,
       balance: Number(current.balance || 0) + input.amount,
-      status: current.status === "archived" ? "archived" : "active",
+      status: "active",
       updatedAt: serverTimestamp(),
     });
 

@@ -5,13 +5,10 @@ import type { Client } from "@/types";
 
 export function ClientCard({ client }: { client: Client }) {
   const settled = client.balance === 0;
-  const archived = client.status === "archived";
-  const statusLabel = archived ? "Archivado" : settled ? "Saldado" : "Pendiente";
-  const statusClass = archived
-    ? "bg-zinc-800 text-zinc-300"
-    : settled
-      ? "bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/30"
-      : "bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/30";
+  const statusLabel = settled ? "Saldado" : "Pendiente";
+  const statusClass = settled
+    ? "bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/30"
+    : "bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/30";
 
   return (
     <Link

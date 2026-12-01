@@ -76,7 +76,6 @@ export default function InicioPage() {
     const term = search.trim().toLowerCase();
     return clients
       .filter((client) => {
-        if (client.status === "archived") return false;
         if (filter === "pending" && client.balance === 0) return false;
         if (filter === "settled" && client.balance !== 0) return false;
         if (!term) return true;
@@ -86,12 +85,11 @@ export default function InicioPage() {
   }, [clients, filter, search]);
 
   const totals = useMemo(() => {
-    const activeClients = clients.filter((client) => client.status !== "archived");
     return {
-      pending: activeClients.reduce((sum, client) => sum + client.balance, 0),
-      collected: activeClients.reduce((sum, client) => sum + client.totalPaid, 0),
-      activeCount: activeClients.filter((client) => client.balance > 0).length,
-      settledCount: activeClients.filter((client) => client.balance === 0).length,
+      pending: clients.reduce((sum, client) => sum + client.balance, 0),
+      collected: clients.reduce((sum, client) => sum + client.totalPaid, 0),
+      activeCount: clients.filter((client) => client.balance > 0).length,
+      settledCount: clients.filter((client) => client.balance === 0).length,
     };
   }, [clients]);
 
